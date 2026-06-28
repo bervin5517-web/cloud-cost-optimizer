@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOps Optimizer - Cloud Cost & Sustainability Dashboard</title>
+    <meta name="description" content="An interactive multi-cloud cost optimization and carbon footprint simulation dashboard for AWS, GCP, and Azure.">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Cloud Provider & Control Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-cloud-bolt brand-logo"></i>
+                <div class="brand-text">
+                    <h2>CloudOps</h2>
+                    <span>OPTIMIZER v1.0</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" id="nav-resources">
+                    <i class="fa-solid fa-server"></i> Resources
+                </a>
+                <a href="#" class="nav-item" id="nav-recommendations">
+                    <i class="fa-solid fa-lightbulb"></i> Recommendations
+                    <span class="badge" id="rec-count-badge">0</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-simulation">
+                    <i class="fa-solid fa-gamepad"></i> Simulator
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot pulsing"></span>
+                    <span>Simulation Engine Active</span>
+                </div>
+                <div class="project-info">
+                    <p>Final Year Project</p>
+                    <span>Cloud Computing</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>Multi-Cloud Dashboard</h1>
+                    <p>Analyze, optimize, and reduce carbon footprint across AWS, Azure, and Google Cloud Platform.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-reset-simulation">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Demo
+                    </button>
+                    <button class="btn btn-primary" id="btn-optimize-all">
+                        <i class="fa-solid fa-bolt"></i> Auto-Optimize All
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Ribbon -->
+            <section class="metrics-grid" aria-label="Key Metrics">
+                <div class="metric-card card-spend">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="metric-data">
+                        <span class="metric-label">Estimated Monthly Spend</span>
+                        <h2 class="metric-value" id="metric-monthly-spend">$0.00</h2>
+                        <span class="metric-subtext" id="metric-spend-trend"><i class="fa-solid fa-arrow-trend-up"></i> Standard workload</span>
+                    </div>
+                </div>
+                <div class="metric-card card-savings">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                    <div class="metric-data">
+                        <span class="metric-label">Potential Monthly Savings</span>
+                        <h2 class="metric-value text-green" id="metric-savings-potential">$0.00</h2>
+                        <span class="metric-subtext" id="metric-savings-percent">0% waste detected</span>
+                    </div>
+                </div>
+                <div class="metric-card card-carbon">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <div class="metric-data">
+                        <span class="metric-label">Carbon Footprint</span>
+                        <h2 class="metric-value text-emerald" id="metric-carbon-footprint">0.00 MT</h2>
+                        <span class="metric-subtext" id="metric-carbon-offset">0.00 MT CO2e potential offset</span>
+                    </div>
+                </div>
+                <div class="metric-card card-efficiency">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <div class="metric-data">
+                        <span class="metric-label">Avg Cloud Efficiency</span>
+                        <h2 class="metric-value" id="metric-efficiency">0%</h2>
+                        <span class="metric-subtext" id="metric-efficiency-eval">Low utilization</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Body Grid -->
+            <div class="dashboard-body-grid">
+                <!-- Left Grid Block: Resources & Optimization recommendations -->
+                <div class="grid-left-block">
+                    <!-- Inventory Management Section -->
+                    <section class="panel panel-resources">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <h3>Active Multi-Cloud Resources</h3>
+                                <p>Compute, Database, and Storage resources running globally.</p>
+                            </div>
+                            <div class="filter-tabs">
+                                <button class="tab-btn active" data-filter="all">All</button>
+                                <button class="tab-btn" data-filter="aws"><i class="fa-brands fa-aws text-aws"></i> AWS</button>
+                                <button class="tab-btn" data-filter="azure"><i class="fa-brands fa-microsoft text-azure"></i> Azure</button>
+                                <button class="tab-btn" data-filter="gcp"><i class="fa-brands fa-google text-gcp"></i> GCP</button>
+                            </div>
+                        </div>
+                        <div class="resources-table-wrapper">
+                            <table class="resources-table" id="resources-table">
+                                <thead>
+                                    <tr>
+                                        <th>Resource Name</th>
+                                        <th>Provider</th>
+                                        <th>Type & Size</th>
+                                        <th>Region</th>
+                                        <th>Cost/Hr</th>
+                                        <th>CPU Usage</th>
+                                        <th>Carbon Impact</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resources-list-body">
+                                    <!-- Dynamic rows from app.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Optimization Advisor Section -->
+                    <section class="panel panel-recommendations">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <h3>Smart Cost & Carbon Advisor</h3>
+                                <p>Identified optimization recommendations to eliminate waste and shift workloads to greener regions.</p>
+                            </div>
+                            <span class="badge badge-accent" id="rec-count-badge-main">0 Alerts</span>
+                        </div>
+                        <div class="recommendations-container" id="recommendations-list">
+                            <!-- Dynamic recommendations from app.js -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Grid Block: Charts & Simulation panel -->
+                <div class="grid-right-block">
+                    <!-- Chart Panel -->
+                    <section class="panel panel-charts">
+                        <div class="panel-header">
+                            <h3>Real-Time Cloud Telemetry</h3>
+                        </div>
+                        <div class="charts-container">
+                            <div class="chart-box">
+                                <span class="chart-title">Spend Distribution (by Provider)</span>
+                                <div class="canvas-container">
+                                    <canvas id="chart-spend-distribution"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <span class="chart-title">Carbon Intensity (by Region)</span>
+                                <div class="canvas-container">
+                                    <canvas id="chart-carbon-intensity"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Simulation Control Center -->
+                    <section class="panel panel-controls">
+                        <div class="panel-header">
+                            <h3>Simulation Command Console</h3>
+                        </div>
+                        <div class="control-groups">
+                            <!-- Workload Modifier -->
+                            <div class="control-item">
+                                <div class="control-info">
+                                    <label for="slider-traffic">Simulated Cloud Traffic</label>
+                                    <span class="control-badge" id="traffic-value">Normal (1.0x)</span>
+                                </div>
+                                <input type="range" id="slider-traffic" min="0.5" max="3.0" step="0.5" value="1.0" class="custom-slider">
+                                <div class="slider-labels">
+                                    <span>Dev Mode (0.5x)</span>
+                                    <span>Standard</span>
+                                    <span>Peak Scale (3.0x)</span>
+                                </div>
+                            </div>
+
+                            <!-- Carbon Aware Load Balancing (Eco Routing) -->
+                            <div class="control-item toggle-item">
+                                <div class="toggle-description">
+                                    <span class="toggle-title">Carbon-Aware Job Scheduling</span>
+                                    <p>Shift batch processing and non-critical workloads to grids with low carbon intensity.</p>
+                                </div>
+                                <label class="switch" for="toggle-eco-routing">
+                                    <input type="checkbox" id="toggle-eco-routing">
+                                    <span class="slider-round"></span>
+                                </label>
+                            </div>
+
+                            <!-- Spot Instance Mode -->
+                            <div class="control-item toggle-item">
+                                <div class="toggle-description">
+                                    <span class="toggle-title">Aggressive Spot Instance Policy</span>
+                                    <p>Leverage spot instances (up to 90% cheaper) for fault-tolerant microservice nodes.</p>
+                                </div>
+                                <label class="switch" for="toggle-spot-pricing">
+                                    <input type="checkbox" id="toggle-spot-pricing">
+                                    <span class="slider-round"></span>
+                                </label>
+                            </div>
+
+                            <!-- Quick Resource Spawner -->
+                            <div class="spawner-box">
+                                <h4>Provision Simulated Resource</h4>
+                                <div class="spawner-fields">
+                                    <select id="spawn-provider" class="custom-select">
+                                        <option value="aws">AWS</option>
+                                        <option value="azure">Azure</option>
+                                        <option value="gcp">GCP</option>
+                                    </select>
+                                    <select id="spawn-type" class="custom-select">
+                                        <option value="compute">Compute Instance (VM)</option>
+                                        <option value="database">Relational DB (SQL)</option>
+                                        <option value="storage">Storage Bucket (S3/Blob)</option>
+                                    </select>
+                                    <select id="spawn-region" class="custom-select">
+                                        <!-- Will populate dynamically based on provider in app.js -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-secondary btn-full" id="btn-spawn-resource">
+                                    <i class="fa-solid fa-plus"></i> Provision Instantly
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Optimization Success Overlay Modal -->
+    <div class="modal-overlay" id="modal-success">
+        <div class="modal-card">
+            <div class="success-animation">
+                <i class="fa-solid fa-circle-check text-green animate-bounce"></i>
+            </div>
+            <h2>Infrastructure Optimized!</h2>
+            <p>Your virtual cloud infrastructure has been optimized successfully.</p>
+            <div class="modal-results">
+                <div class="result-box">
+                    <span>Monthly Saved</span>
+                    <h3 id="modal-saved-cost">$0.00</h3>
+                </div>
+                <div class="result-box">
+                    <span>Carbon Prevented</span>
+                    <h3 id="modal-saved-carbon" class="text-emerald">0.00 MT</h3>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btn-close-modal">Back to Dashboard</button>
+        </div>
+    </div>
+    <!-- Load custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
